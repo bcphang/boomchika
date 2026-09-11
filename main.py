@@ -1,4 +1,5 @@
 import logging
+import random
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, HTTPException
@@ -11,6 +12,17 @@ from telegram_service import get_file_url, download_file, delete_message, send_m
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+BOOMER_DELETE_MESSAGES = [
+    "🗑️ Another 'Good Morning' masterpiece bites the dust — your aunt would be proud.",
+    "✨ Deleted: a glitter explosion disguised as a greeting. You're welcome.",
+    "☕ That coffee cup sunrise didn't survive the night shift. Gone.",
+    "🌸 Floral border? Check. Blessed day? Check. Deleted? Check.",
+    "📸 Grandma's forward chain just got cut. No 'Happy Tuesday' for you.",
+    "🕊️ Blessings returned to sender — this group runs on caffeine, not glitter.",
+    "🌅 Another motivational sunrise blocked. Rise and grind without the JPEG.",
+    "💐 That inspirational quote card? Recycled. Your feed stays clean.",
+]
 
 
 @asynccontextmanager
@@ -42,7 +54,9 @@ async def webhook_handler(request: Request):
     try:
         payload = await request.json()
     except Exception:
-        return JSONResponse({"status": "error", "detail": "Invalid JSON"}, status_code=400)
+        return JSONResponse(
+            {"status": "error", "detail": "Invalid JSON"}, status_code=400
+        )
 
     message = payload.get("message") or payload.get("edited_message")
     if not message:
@@ -75,7 +89,7 @@ async def webhook_handler(request: Request):
         if deleted:
             await send_message(
                 chat_id,
-                "⚠️ Boomer-style greeting image detected and automatically deleted.",
+                random.choice(BOOMER_DELETE_MESSAGES),
             )
         else:
             logger.warning(f"Failed to delete message {message_id} in chat {chat_id}")
