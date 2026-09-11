@@ -72,25 +72,28 @@ uv run uvicorn main:app --host 0.0.0.0 --port 8000
 
 The server will start on `http://localhost:8000` (or the port specified in `.env`).
 
-### 4. Test Webhooks via ngrok
+### 4. Test Webhooks via Cloudflare Tunnel
 
-For local development, expose your local server to the internet using ngrok:
+For local development, expose your local server to the internet using Cloudflare Tunnel (free, no account required, stable HTTPS URL):
 
 ```bash
-# Install ngrok (if not already installed)
-# https://ngrok.com/download
+# Install cloudflared
+brew install cloudflared  # macOS
+# or: curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-amd64.tgz | tar -xz && sudo mv cloudflared /usr/local/bin/
 
-# Start ngrok tunnel to your local port
-ngrok http 8000
+# Start tunnel to your local port
+cloudflared tunnel --url http://localhost:8000
 ```
 
-Copy the HTTPS URL provided by ngrok (e.g., `https://abc123.ngrok-free.app`) and update your `.env`:
+Copy the HTTPS URL provided (e.g., `https://random-name.trycloudflare.com`) and update your `.env`:
 
 ```env
-WEBHOOK_URL=https://abc123.ngrok-free.app
+WEBHOOK_URL=https://random-name.trycloudflare.com
 ```
 
 Restart the application to register the new webhook URL.
+
+> **Note:** The Cloudflare Tunnel URL changes on each restart. For a permanent URL, create a [named tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/get-started/create-local-tunnel/) with a DNS record.
 
 ## Project Structure
 
